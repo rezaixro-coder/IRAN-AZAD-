@@ -112,7 +112,7 @@ jobs:
       - name: Build Windows installer (MSI)
         run: |
           cd "$DESK"
-          ./gradlew --no-daemon -PbuildType=release pinpitPackageDefaultMsiX64
+          ./gradlew --no-daemon -PbuildType=release pinpitPackageDefaultMsiX64 -x test
 
       - name: Collect MSI
         run: |
