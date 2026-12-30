@@ -116,7 +116,8 @@ jobs:
         run: |
           cd "$DESK"
           ./gradlew --no-daemon -PbuildType=release :briar-desktop:buildData :briar-desktop:compileKotlin -x test
-          FULL=$(find "${GRADLE_USER_HOME:-$HOME/.gradle}" "$HOME/.gradle" -name 'material-icons-extended-desktop-*.jar' 2>/dev/null | grep -v sources | head -n1)
+          FULL=$( (find "${GRADLE_USER_HOME:-$HOME/.gradle}" "$HOME/.gradle" /d/a/.gradle -name 'material-icons-extended-desktop-*.jar' 2>/dev/null || true) | grep -v sources | head -n1 || true)
+          test -n "$FULL" || { echo "icons jar not found"; exit 1; }
           echo "full icons jar: $FULL"
           python "$GITHUB_WORKSPACE/desktop/tools/trim_icons.py" briar-desktop/build/classes/kotlin/main "$FULL" "$RUNNER_TEMP/icons-trimmed.jar"
           ./gradlew --no-daemon -PbuildType=release "-PiconsJar=$RUNNER_TEMP/icons-trimmed.jar" pinpitPackageDefaultMsiX64 -x test
