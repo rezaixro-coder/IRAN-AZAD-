@@ -1,4 +1,4 @@
-name: Build IRAN AZAD APK
+name: Build IRAN AZAD (Android + Windows)
 
 on:
   push:
@@ -66,6 +66,64 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: IRAN-AZAD-apk
+          path: out/*
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          name: IRAN AZAD ${{ github.ref_name }}
+
+  windows:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare desktop sources (Briar core b46d008)
+        run: |
+          D="$RUNNER_TEMP/desk"
+          mkdir -p "$D" && cp -r desktop/. "$D"/
+          cd "$D"
+          git config --global user.name "IRAN AZAD CI"
+          git config --global user.email "ci@iranazad.invalid"
+          git config --global core.autocrlf false
+          git init -q -b main
+          git clone -q https://github.com/briar/briar.git briar
+          git -C briar checkout -q b46d008aceb4c9cea306df8299fcfc1b7ce79d21
+          git submodule add -q https://github.com/briar/briar.git briar
+          git add -A && git commit -q -m "IRAN AZAD desktop build"
+          echo "DESK=$D" >> "$GITHUB_ENV"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Windows installer (MSI)
+        run: |
+          cd "$DESK"
+          ./gradlew --no-daemon -PbuildType=release pinpitPackageDefaultMsiX64
+
+      - name: Collect MSI
+        run: |
+          mkdir -p out
+          MSI=$(find "$DESK/briar-desktop/build/pinpit/binaries" -name '*.msi' | head -n1)
+          cp "$MSI" out/IRAN-AZAD-Windows.msi
+          sha256sum out/IRAN-AZAD-Windows.msi | tee out/IRAN-AZAD-Windows.msi.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IRAN-AZAD-windows
           path: out/*
 
       - name: Publish release
