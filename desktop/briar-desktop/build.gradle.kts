@@ -88,7 +88,7 @@ val appName = "IRAN-AZAD"
 val appDescription = "Secure messaging that survives internet shutdowns"
 
 buildData {
-    packageName = "org.iranazad.desktop"
+    packageName = "org.briarproject.briar.desktop"
     windowsAumi = appName
 }
 
