@@ -103,7 +103,7 @@ jobs:
           git init -q -b main
           git clone -q https://github.com/briar/briar.git briar
           git -C briar checkout -q b46d008aceb4c9cea306df8299fcfc1b7ce79d21
-          git submodule add -f -q https://github.com/briar/briar.git briar
+          git submodule add -q https://github.com/briar/briar.git briar
           git add -A && git commit -q -m "IRAN AZAD desktop build"
           echo "DESK=$D" >> "$GITHUB_ENV"
 
