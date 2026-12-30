@@ -92,6 +92,13 @@ buildData {
     windowsAumi = appName
 }
 
+if (project.hasProperty("iconsJar")) {
+    configurations.all {
+        exclude(group = "org.jetbrains.compose.material", module = "material-icons-extended-desktop")
+        exclude(group = "org.jetbrains.compose.material", module = "material-icons-extended")
+    }
+}
+
 val tor_version: String by rootProject.extra
 val lyrebird_version: String by rootProject.extra
 val dagger_version: String by rootProject.extra
@@ -119,7 +126,14 @@ dependencies {
     macosX64("org.briarproject:tor-macos:$tor_version")
     macosX64("org.briarproject:lyrebird-macos:$lyrebird_version")
 
-    implementation(compose.materialIconsExtended)
+    // IRAN AZAD: CI passes -PiconsJar=<trimmed jar> to ship only the icons we use (~37 MB smaller)
+    val iconsJar = project.findProperty("iconsJar") as String?
+    if (iconsJar != null) {
+        implementation(files(iconsJar))
+        implementation(compose.materialIconsExtended.replace("material-icons-extended", "material-icons-core"))
+    } else {
+        implementation(compose.materialIconsExtended)
+    }
     // needed to access Dispatchers.Swing for EventExecutor
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.6.4")
 

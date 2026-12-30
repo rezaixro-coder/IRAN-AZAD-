@@ -115,7 +115,11 @@ jobs:
       - name: Build Windows installer (MSI)
         run: |
           cd "$DESK"
-          ./gradlew --no-daemon -PbuildType=release pinpitPackageDefaultMsiX64 -x test
+          ./gradlew --no-daemon -PbuildType=release :briar-desktop:compileKotlin -x test
+          FULL=$(find "${GRADLE_USER_HOME:-$HOME/.gradle}" "$HOME/.gradle" -name 'material-icons-extended-desktop-*.jar' 2>/dev/null | grep -v sources | head -n1)
+          echo "full icons jar: $FULL"
+          python "$GITHUB_WORKSPACE/desktop/tools/trim_icons.py" briar-desktop/build/classes/kotlin/main "$FULL" "$RUNNER_TEMP/icons-trimmed.jar"
+          ./gradlew --no-daemon -PbuildType=release "-PiconsJar=$RUNNER_TEMP/icons-trimmed.jar" pinpitPackageDefaultMsiX64 -x test
 
       - name: Collect MSI
         run: |
