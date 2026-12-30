@@ -24,6 +24,16 @@ android {
 		}
 	}
 
+	// IRAN AZAD: one small APK per phone type instead of one big APK
+	splits {
+		abi {
+			enable true
+			reset()
+			include 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+			universalApk false
+		}
+	}
+
 	defaultConfig {
 		minSdkVersion 21
 		targetSdkVersion 37
